@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>인권 1℃ 올리기 | 학생상담센터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+:root{--bg:#FFF6EF;--card:#fff;--ink:#3A2620;--sub:#8A6F66;--hot:#F0563A;--warm:#FF9A5B;--soft:#FFE6DA;--line:#F2DED4;--ok:#2E9E6B;--no:#D9483B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;word-break:keep-all}
+.wrap{max-width:480px;margin:0 auto;padding:20px 18px 40px;min-height:100vh}
+.wrap.wide{max-width:1000px}
+.prog{display:flex;gap:6px;margin:4px 0 16px}
+.prog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--hot)}
+.step-lb{font-size:13px;font-weight:700;color:var(--hot);margin-bottom:6px}
+.card{background:var(--card);border-radius:22px;padding:26px 20px;box-shadow:0 8px 28px rgba(240,86,58,.08);margin-bottom:14px}
+.center{text-align:center}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--hot);background:var(--soft);padding:6px 11px;border-radius:99px;margin-bottom:14px}
+h1{font-size:30px;line-height:1.3;font-weight:800;letter-spacing:-.6px}
+h2{font-size:20px;line-height:1.45;font-weight:800;margin-bottom:6px;letter-spacing:-.3px}
+.hot{color:var(--hot)}
+p.sub{color:var(--sub);font-size:14.5px;line-height:1.65}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:17px;font:inherit;font-size:16.5px;font-weight:700;background:var(--hot);color:#fff;margin-top:20px;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{background:#E9D3CA;cursor:default}
+.btn.ghost{background:#fff;color:var(--hot);border:2px solid var(--soft)}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:15px 16px;font:inherit;font-size:16px;margin-top:10px;cursor:pointer;color:var(--ink);transition:.15s}
+.opt .ic{font-size:20px}
+.opt.sel{border-color:var(--hot);background:#FFF2EB;font-weight:700}
+.opt.ok{border-color:var(--ok);background:#EAF7F0;font-weight:700}
+.opt.no{border-color:var(--no);background:#FDECEA}
+.opt:disabled{cursor:default;color:var(--ink)}
+.q{background:var(--bg);border-radius:14px;padding:18px 16px;font-size:17px;line-height:1.6;margin:14px 0 6px;font-weight:600}
+mark{background:linear-gradient(transparent 55%,#FFC9B3 55%);color:var(--ink);font-weight:800}
+.explain{margin-top:14px;padding:15px 16px;border-radius:14px;font-size:14.5px;line-height:1.65;display:none}
+.explain.show{display:block}
+.explain.ok{background:#EAF7F0}
+.explain.no{background:#FFF2EB}
+.explain b{display:block;margin-bottom:4px;font-size:15.5px}
+/* thermometer */
+.thermo{display:flex;align-items:flex-end;justify-content:center;gap:22px;margin:26px 0 8px}
+.tcol{display:flex;flex-direction:column;align-items:center}
+.tube{position:relative;width:28px;height:160px;background:var(--soft);border-radius:14px 14px 0 0;overflow:hidden}
+.fill{position:absolute;bottom:0;left:0;right:0;height:3%;background:linear-gradient(0deg,var(--hot),var(--warm));transition:height 1.2s cubic-bezier(.2,.8,.2,1)}
+.bulb{width:52px;height:52px;border-radius:50%;background:var(--hot);margin-top:-6px;box-shadow:0 0 0 6px var(--soft)}
+.tnum{text-align:left}
+.tnum .now{font-size:52px;font-weight:900;color:var(--hot);line-height:1;letter-spacing:-2px}
+.tnum .now small{font-size:24px;letter-spacing:0}
+.tnum .goal{font-size:13px;color:var(--sub);margin-top:6px}
+.steps{list-style:none;text-align:left;margin-top:22px;display:grid;gap:8px}
+.steps li{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600}
+.steps li span{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--hot);color:#fff;font-size:12px;text-align:center;line-height:22px;margin-right:8px}
+/* form */
+label.lb{display:block;font-size:14px;font-weight:700;margin:16px 0 7px}
+input,select,textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 14px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--warm)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.scale button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px 0;font:inherit;font-size:16px;font-weight:700;color:var(--sub);cursor:pointer}
+.scale button.sel{border-color:var(--hot);background:var(--hot);color:#fff}
+.scale-lb{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:5px}
+.note{font-size:12px;color:var(--sub);margin-top:14px;line-height:1.55}
+.err{color:var(--no);font-size:13.5px;margin-top:10px;min-height:1em;font-weight:600}
+/* done */
+.check{width:76px;height:76px;border-radius:50%;background:var(--hot);color:#fff;font-size:40px;line-height:76px;margin:0 auto 14px;font-weight:900;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1)}}
+.no-box{display:flex;justify-content:space-around;background:var(--bg);border-radius:14px;padding:14px;margin:18px 0 4px}
+.no-box div{font-size:12px;color:var(--sub)}
+.no-box b{display:block;font-size:22px;color:var(--ink);margin-top:3px}
+.cheer{background:linear-gradient(135deg,#FF8A5B,#F0563A);color:#fff;border-radius:20px;padding:24px 20px;font-size:17px;line-height:1.65;font-weight:700;text-align:center}
+.cheer small{display:block;font-size:12.5px;opacity:.85;margin-bottom:8px;font-weight:600}
+.pledge-chip{display:inline-block;background:var(--soft);color:var(--hot);font-weight:700;border-radius:99px;padding:8px 14px;font-size:14px;margin-top:8px}
+.show-staff{margin-top:16px;font-size:14px;font-weight:700;color:var(--ink);background:#FFF2EB;border:2px dashed var(--warm);border-radius:14px;padding:13px}
+.foot{text-align:center;font-size:12px;color:var(--sub);line-height:1.7;margin-top:18px}
+/* admin */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 16px rgba(240,86,58,.06)}
+.stat div{font-size:12.5px;color:var(--sub)}
+.stat b{font-size:26px;font-weight:800;display:block;margin-top:4px}
+.bars .row{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px;margin:7px 0}
+.bars .bar{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bars .bar i{display:block;height:100%;background:var(--hot);border-radius:6px}
+.twrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--bg);font-weight:700;position:sticky;top:0}
+td.cm{white-space:normal;min-width:160px}
+.del{border:0;background:#FDECEA;color:var(--no);border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toolbar .btn{width:auto;margin:0;padding:11px 16px;font-size:14px}
+.demo{background:#FFF4CC;color:#7A5B00;font-size:12.5px;padding:9px 12px;border-radius:10px;margin-bottom:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script type="module">
+/* =========================================================
+   설정 — Firebase 설정값만 채우면 실제 운영 모드로 전환됩니다.
+   (apiKey가 비어 있으면 이 기기 안에서만 저장되는 '미리보기 모드')
+   ========================================================= */
+const CONFIG = {
+  GOAL: 100,                 // 목표 인권 온도(℃) — 참여 1명 = 1℃
+  ADMIN_PW: 'shu1234',       // 관리자 비밀번호 (?admin 으로 접속)
+  firebase: {
+    apiKey: "AIzaSyAxRKOFQVc-2b-aMpoA6uCNRBeZ-ppQgbI",
+    authDomain: "hr-1c-2026.firebaseapp.com",
+    projectId: "hr-1c-2026",
+    storageBucket: "hr-1c-2026.firebasestorage.app",
+    messagingSenderId: "210006971912",
+    appId: "1:210006971912:web:f7e5dc11c41e732a70e3bd"
+  }
+};
+/* Firestore 보안 규칙 예시
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stats/{doc}        { allow read, write: if true; }
+    match /participants/{id}  { allow get, list, create, delete: if true; }
+  }
+}
+*/
+
+const DEPTS = ['간호학과','치위생과','뷰티융합과','사회복지과','아동심리상담과','의료AI융합과','글로벌융합과','글로벌요양서비스','기타'];
+
+const QUIZ = [
+  {id:1,w:'결정장애',s:'나 {w}라서 메뉴 좀 골라줘',a:'결정이 어려워서',d:['선택장애라서','결정 불능이라서'],e:"'장애'를 부정적인 비유로 쓰면 장애인에 대한 편견이 굳어질 수 있어요."},
+  {id:2,w:'벙어리장갑',s:'추워서 {w} 꺼냈어',a:'손모아장갑',d:['반장갑','토시'],e:"'벙어리'는 언어장애인을 낮잡아 부르는 말이에요. '손모아장갑' 또는 '엄지장갑'으로 불러요."},
+  {id:3,w:'살색',s:'{w} 스타킹 사 왔어',a:'살구색',d:['황토색','상아색'],e:"피부색은 사람마다 달라요. 그래서 크레파스 색 이름도 '살색'에서 '살구색'으로 바뀌었어요."},
+  {id:4,w:'유모차',s:'{w} 밀고 산책 중이야',a:'유아차',d:['보행기','카시트'],e:"'유모(乳母)차'는 엄마만 아이를 돌본다는 인식을 담고 있어요. 아이가 중심인 '유아차'로 불러요."},
+  {id:5,w:'저출산',s:'{w} 문제가 심각하대',a:'저출생',d:['저육아','저결혼'],e:"'출산'은 여성에게 책임을 두는 느낌을 줄 수 있어요. 태어나는 아이 수에 초점을 둔 '저출생'을 써요."},
+  {id:6,w:'학부형',s:'오늘 {w} 상담이 있어',a:'보호자',d:['가장','학형'],e:"'학부형(學父兄)'은 아버지와 형만 가리키는 말이에요. '학부모'나 '보호자'가 더 많은 사람을 담아요."},
+  {id:7,w:'몰카',s:'{w} 피해가 늘고 있대',a:'불법촬영',d:['장난 촬영','깜짝 카메라'],e:"'몰카'는 장난처럼 가볍게 들려요. 명백한 범죄이므로 '불법촬영'이라고 불러요."},
+  {id:8,w:'미망인',s:'{w}께 위로를 전했어',a:'고인의 배우자',d:['과부','홀어미'],e:"'미망인(未亡人)'은 '남편을 따라 죽지 못한 사람'이라는 뜻을 담고 있어요."},
+  {id:9,w:'여의사',s:'우리 동네 {w} 선생님 친절해',a:'의사',d:['여류 의사','여자 의사'],e:"직업 앞에 성별을 붙이면 그 직업의 '기본값'이 남성이라는 인식이 강해져요."},
+  {id:10,w:'절름발이',s:'그건 {w} 정책이야',a:'균형을 잃은',d:['외눈박이','절뚝이는'],e:"신체장애를 '불완전함'의 비유로 쓰는 표현이에요. 뜻을 그대로 말하면 더 정확해요."}
+];
+
+const PLEDGES = [
+  {ic:'💬',t:'차별 표현 대신 다른 말 쓰기'},
+  {ic:'👋',t:'외모 평가 대신 안부 묻기'},
+  {ic:'🤝',t:'다름을 틀림으로 말하지 않기'},
+  {ic:'📱',t:'단톡방에서 소외되는 친구 챙기기'},
+  {ic:'📚',t:'시험기간 도서관에서 서로 배려하기'},
+  {ic:'💛',t:'나에게도 "수고했어" 말해 주기'}
+];
+
+const CHEERS = [
+  '시험 점수가 당신의 가치를 정하지 않아요.<br>지금까지 충분히 잘해왔어요.',
+  '오늘 올린 1℃처럼,<br>작은 노력도 분명히 쌓이고 있어요.',
+  '잠깐 쉬어가는 것도 실력이에요.<br>컵스프 한 컵의 여유를 즐겨요.',
+  '밤샘보다 푹 자는 게<br>더 좋은 공부일 때도 있어요.',
+  '남과 비교하지 말고,<br>어제의 나보다 한 걸음이면 충분해요.',
+  '긴장되는 건 그만큼 열심히 했다는 뜻이에요.<br>끝까지 응원할게요!',
+  '친구에게 건네는 따뜻한 말처럼,<br>나에게도 다정하게 대해 주세요.',
+  '기말고사 끝나면 하고 싶은 일 하나를 떠올려 봐요.<br>거의 다 왔어요!'
+];
+
+/* ---------------- 저장소 ---------------- */
+let store, DEMO = !CONFIG.firebase.apiKey;
+if (!DEMO) {
+  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const F = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const db = F.getFirestore(initializeApp(CONFIG.firebase));
+  const sRef = F.doc(db, 'stats', 'total');
+  store = {
+    watch(cb){ F.onSnapshot(sRef, s => cb(s.exists() ? (s.data().count||0) : 0), () => cb(0)); },
+    submit(r){
+      return F.runTransaction(db, async t => {
+        const pRef = F.doc(db, 'participants', r.sid);
+        const p = await t.get(pRef);
+        if (p.exists()) return { dup:true };
+        const s = await t.get(sRef);
+        const n = (s.exists() ? (s.data().count||0) : 0) + 1;
+        t.set(sRef, { count:n }, { merge:true });
+        t.set(pRef, { ...r, no:n, createdAt:F.serverTimestamp() });
+        return { no:n };
+      });
+    },
+    async list(){
+      const ss = await F.getDocs(F.query(F.collection(db,'participants'), F.orderBy('createdAt','desc')));
+      return ss.docs.map(d => { const x = d.data(); return { id:d.id, ...x, ts: x.createdAt?.toDate ? x.createdAt.toDate() : null }; });
+    },
+    async remove(id){
+      await F.deleteDoc(F.doc(db,'participants',id));
+      await F.setDoc(sRef, { count:F.increment(-1) }, { merge:true });
+    }
+  };
+} else {
+  const K = 'hr1c_demo';
+  const load = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch(e){ return []; } };
+  const save = a => { try { localStorage.setItem(K, JSON.stringify(a)); } catch(e){} };
+  const subs = []; const emit = () => subs.forEach(f => f(load().length));
+  store = {
+    watch(cb){ subs.push(cb); cb(load().length); },
+    async submit(r){
+      const a = load(); if (a.some(x => x.sid === r.sid)) return { dup:true };
+      const n = a.length + 1; a.unshift({ ...r, id:r.sid, no:n, ts:new Date().toISOString() }); save(a); emit(); return { no:n };
+    },
+    async list(){ return load().map(x => ({ ...x, ts: x.ts ? new Date(x.ts) : null })); },
+    async remove(id){ save(load().filter(x => x.id !== id)); emit(); }
+  };
+}
+
+/* ---------------- 공통 ---------------- */
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => a.map(v => [Math.random(), v]).sort((x,y) => x[0]-y[0]).map(v => v[1]);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const demoBar = () => DEMO ? '<div class="demo">미리보기 모드 · Firebase 연결 전이라 이 기기에만 저장돼요</div>' : '';
+const prog = n => `<div class="prog">${[1,2,3].map(i => `<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+
+let total = 0;
+const st = {};
+store.watch(n => {
+  total = Math.max(0, n);
+  const t = document.getElementById('tnow'); if (t) t.textContent = total;
+  const f = document.getElementById('tfill'); if (f) f.style.height = Math.max(3, Math.min(100, total / CONFIG.GOAL * 100)) + '%';
+  const d = document.getElementById('dtotal'); if (d) d.textContent = total;
+});
+
+/* ---------------- 화면 ---------------- */
+function intro(){
+  app.innerHTML = `${demoBar()}
+  <div class="card center">
+    <span class="tag">기말고사 응원 · 인권 캠페인</span>
+    <h1>인권 <span class="hot">1℃</span> 올리기</h1>
+    <p class="sub" style="margin-top:10px">1분 참여로 우리 캠퍼스의<br>인권 온도를 함께 올려 주세요.<br>참여하면 따뜻한 <b>컵스프</b>를 드려요 🥣</p>
+    <div class="thermo">
+      <div class="tcol"><div class="tube"><div class="fill" id="tfill"></div></div><div class="bulb"></div></div>
+      <div class="tnum"><div class="goal">지금 우리 캠퍼스는</div><div class="now"><span id="tnow">${total}</span><small>℃</small></div><div class="goal">목표 ${CONFIG.GOAL}℃ · 1명 = 1℃</div></div>
+    </div>
+    <ol class="steps">
+      <li><span>1</span>차별 표현 바꾸기 1문제</li>
+      <li><span>2</span>나의 1℃ 다짐 고르기</li>
+      <li><span>3</span>참여 확인 & 만족도</li>
+    </ol>
+    <button class="btn" id="go">참여하기</button>
+  </div>
+  <div class="foot">삼육보건대학교 학생상담센터</div>`;
+  const f = document.getElementById('tfill');
+  requestAnimationFrame(() => { f.style.height = Math.max(3, Math.min(100, total / CONFIG.GOAL * 100)) + '%'; });
+  $('#go').onclick = quiz;
+}
+
+function quiz(){
+  const q = pick(QUIZ); st.quiz = q;
+  const opts = shuffle([q.a, ...q.d]);
+  const sent = esc(q.s).replace('{w}', `<mark>${esc(q.w)}</mark>`);
+  app.innerHTML = `${demoBar()}${prog(1)}
+  <div class="card">
+    <div class="step-lb">STEP 1 · 차별 표현 바꾸기</div>
+    <h2>밑줄 친 표현,<br>어떻게 바꿔 말하면 좋을까요?</h2>
+    <div class="q">"${sent}"</div>
+    <div id="opts">${opts.map(o => `<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+    <div class="explain" id="ex"></div>
+    <button class="btn" id="next" style="display:none">다음</button>
+  </div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const v = b.dataset.v, ok = v === q.a; st.correct = ok;
+    app.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (x.dataset.v === q.a) x.classList.add('ok'); });
+    if (!ok) b.classList.add('no');
+    const ex = $('#ex');
+    ex.className = 'explain show ' + (ok ? 'ok' : 'no');
+    ex.innerHTML = `<b>${ok ? '정답이에요! 🎉' : `정답은 '${esc(q.a)}'예요`}</b>${esc(q.e)}`;
+    $('#next').style.display = 'block';
+  });
+  $('#next').onclick = pledge;
+}
+
+function pledge(){
+  st.pledge = null;
+  app.innerHTML = `${demoBar()}${prog(2)}
+  <div class="card">
+    <div class="step-lb">STEP 2 · 나의 1℃ 다짐</div>
+    <h2>이번 주, 내가 실천할<br>1℃ 다짐을 하나 골라 주세요</h2>
+    <div>${PLEDGES.map((p,i) => `<button class="opt" data-i="${i}"><span class="ic">${p.ic}</span>${esc(p.t)}</button>`).join('')}</div>
+    <button class="btn" id="next" disabled>다짐하기</button>
+  </div>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    app.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel'); st.pledge = PLEDGES[+b.dataset.i].t; $('#next').disabled = false;
+  });
+  $('#next').onclick = info;
+}
+
+function scaleHTML(id){
+  return `<div class="scale" data-k="${id}">${[1,2,3,4,5].map(n => `<button type="button" data-n="${n}">${n}</button>`).join('')}</div>
+  <div class="scale-lb"><span>전혀 아니다</span><span>매우 그렇다</span></div>`;
+}
+
+function info(){
+  st.s1 = st.s2 = null;
+  app.innerHTML = `${demoBar()}${prog(3)}
+  <div class="card">
+    <div class="step-lb">STEP 3 · 참여 확인 & 만족도</div>
+    <h2>마지막이에요!</h2>
+    <p class="sub">컵스프 수령 확인을 위해 간단히 입력해 주세요.</p>
+    <label class="lb">학과</label>
+    <select id="dept"><option value="">선택해 주세요</option>${DEPTS.map(d => `<option>${d}</option>`).join('')}</select>
+    <label class="lb">학번</label>
+    <input id="sid" inputmode="numeric" placeholder="예: 2026123456" maxlength="12">
+    <label class="lb">이름</label>
+    <input id="name" placeholder="이름" maxlength="20">
+    <label class="lb">캠페인 참여에 만족하시나요?</label>
+    ${scaleHTML('s1')}
+    <label class="lb">일상 속 인권을 돌아보는 데 도움이 되었나요?</label>
+    ${scaleHTML('s2')}
+    <label class="lb">하고 싶은 한마디 <span style="color:var(--sub);font-weight:500">(선택)</span></label>
+    <input id="cm" placeholder="자유롭게 남겨 주세요" maxlength="100">
+    <div class="err" id="err"></div>
+    <button class="btn" id="sub">참여 완료하고 +1℃ 올리기</button>
+    <p class="note">입력한 정보는 참여 확인(중복 수령 방지)과 프로그램 개선에만 사용되며, 캠페인 종료 후 파기됩니다.</p>
+  </div>`;
+  app.querySelectorAll('.scale').forEach(sc => sc.querySelectorAll('button').forEach(b => b.onclick = () => {
+    sc.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); st[sc.dataset.k] = +b.dataset.n;
+  }));
+  $('#sub').onclick = async () => {
+    const dept = $('#dept').value, sid = $('#sid').value.trim(), name = $('#name').value.trim(), cm = $('#cm').value.trim();
+    const err = $('#err');
+    if (!dept) return err.textContent = '학과를 선택해 주세요.';
+    if (!/^\d{6,12}$/.test(sid)) return err.textContent = '학번을 숫자로 정확히 입력해 주세요.';
+    if (!name) return err.textContent = '이름을 입력해 주세요.';
+    if (!st.s1 || !st.s2) return err.textContent = '만족도 문항을 모두 선택해 주세요.';
+    err.textContent = ''; const btn = $('#sub'); btn.disabled = true; btn.textContent = '온도 올리는 중…';
+    const rec = { sid, name, dept, quizId:st.quiz.id, quizWord:st.quiz.w, correct:!!st.correct, pledge:st.pledge, s1:st.s1, s2:st.s2, comment:cm };
+    try {
+      const r = await store.submit(rec);
+      if (r.dup) { btn.disabled = false; btn.textContent = '참여 완료하고 +1℃ 올리기'; return err.textContent = '이미 참여한 학번이에요. 참여는 1인 1회만 가능해요.'; }
+      const d = { no:r.no, name, pledge:st.pledge, cheer:Math.floor(Math.random()*CHEERS.length) };
+      lsSet('hr1c_done', d); done(d);
+    } catch(e) {
+      console.error(e); btn.disabled = false; btn.textContent = '참여 완료하고 +1℃ 올리기';
+      err.textContent = '저장 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+    }
+  };
+}
+
+let clockT;
+function done(d){
+  app.innerHTML = `${demoBar()}
+  <div class="card center">
+    <div class="check">✓</div>
+    <h2>${esc(d.name)}님 덕분에<br>인권 온도가 <span class="hot">+1℃</span> 올랐어요!</h2>
+    <div class="pledge-chip">나의 다짐 · ${esc(d.pledge)}</div>
+    <div class="no-box">
+      <div>참여 번호<b>No.${d.no}</b></div>
+      <div>현재 인권 온도<b><span id="dtotal">${total}</span>℃</b></div>
+      <div>확인 시각<b id="clk">--:--</b></div>
+    </div>
+    <div class="show-staff">🥣 이 화면을 부스 담당자에게 보여주고<br>컵스프를 받아 가세요!</div>
+  </div>
+  <div class="cheer"><small>기말고사를 치르는 당신에게</small>${CHEERS[d.cheer] || CHEERS[0]}</div>
+  <div class="foot">마음이 지칠 땐 언제든 찾아오세요<br><b>학생상담센터</b> S관 1층 120호 · 02-3407-8536</div>`;
+  const tick = () => { const c = document.getElementById('clk'); if (!c) return clearInterval(clockT); const n = new Date(); c.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ':' + String(n.getSeconds()).padStart(2,'0'); };
+  clearInterval(clockT); tick(); clockT = setInterval(tick, 1000);
+}
+
+/* ---------------- 관리자 ---------------- */
+function adminLogin(){
+  app.innerHTML = `${demoBar()}<div class="card"><h2>관리자 로그인</h2><p class="sub">인권 1℃ 올리기 운영 현황</p>
+    <label class="lb">비밀번호</label><input id="pw" type="password"><div class="err" id="err"></div>
+    <button class="btn" id="lg">확인</button></div>`;
+  const go = () => { if ($('#pw').value === CONFIG.ADMIN_PW) { try { sessionStorage.setItem('hr1c_admin','1'); } catch(e){} admin(); } else $('#err').textContent = '비밀번호가 맞지 않아요.'; };
+  $('#lg').onclick = go; $('#pw').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+
+function bars(map, n){
+  const max = Math.max(1, ...Object.values(map));
+  return `<div class="bars">${Object.entries(map).map(([k,v]) => `<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}</div>`;
+}
+
+let rows = [];
+async function admin(){
+  document.querySelector('.wrap').classList.add('wide');
+  app.innerHTML = `${demoBar()}<div class="card"><p class="sub">불러오는 중…</p></div>`;
+  try { rows = await store.list(); } catch(e) { console.error(e); app.innerHTML = `<div class="card"><h2>불러오기 실패</h2><p class="sub">Firestore 규칙과 설정값을 확인해 주세요.</p></div>`; return; }
+  const n = rows.length;
+  const avg = k => n ? (rows.reduce((s,r) => s + (+r[k]||0), 0) / n).toFixed(2) : '-';
+  const corr = n ? Math.round(rows.filter(r => r.correct).length / n * 100) + '%' : '-';
+  const pm = {}; PLEDGES.forEach(p => pm[p.t] = 0); rows.forEach(r => { if (r.pledge in pm) pm[r.pledge]++; });
+  const dm = {}; DEPTS.forEach(d => dm[d] = 0); rows.forEach(r => { dm[r.dept] = (dm[r.dept]||0) + 1; });
+  const qm = {}; QUIZ.forEach(q => qm[q.w] = [0,0]); rows.forEach(r => { if (qm[r.quizWord]) { qm[r.quizWord][1]++; if (r.correct) qm[r.quizWord][0]++; } });
+  const fmt = t => t ? `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}` : '';
+  app.innerHTML = `${demoBar()}
+  <div class="toolbar"><h2 style="margin:0">인권 1℃ 올리기 · 운영 현황</h2>
+    <div style="display:flex;gap:8px"><button class="btn ghost" id="rf">새로고침</button><button class="btn" id="csv">CSV 다운로드</button></div></div>
+  <div class="grid4">
+    <div class="stat"><div>총 참여 (= 인권 온도)</div><b>${n}명 · ${n}℃</b></div>
+    <div class="stat"><div>퀴즈 정답률</div><b>${corr}</b></div>
+    <div class="stat"><div>참여 만족도 (5점)</div><b>${avg('s1')}</b></div>
+    <div class="stat"><div>인권 감수성 도움 (5점)</div><b>${avg('s2')}</b></div>
+  </div>
+  <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card"><h2 style="font-size:16px">1℃ 다짐 선택</h2>${bars(pm)}</div>
+    <div class="card"><h2 style="font-size:16px">학과별 참여</h2>${bars(dm)}</div>
+  </div>
+  <div class="card"><h2 style="font-size:16px">문항별 정답률</h2>
+    <div class="bars">${Object.entries(qm).map(([k,[c,t]]) => `<div class="row"><span>${esc(k)} (${t}명)</span><div class="bar"><i style="width:${t?c/t*100:0}%"></i></div><b>${t?Math.round(c/t*100)+'%':'-'}</b></div>`).join('')}</div></div>
+  <div class="card"><h2 style="font-size:16px">참여자 명단 (${n}명)</h2>
+    <div class="twrap"><table><thead><tr><th>No.</th><th>시간</th><th>학과</th><th>학번</th><th>이름</th><th>퀴즈</th><th>정답</th><th>다짐</th><th>만족</th><th>도움</th><th>한마디</th><th></th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${r.no||''}</td><td>${fmt(r.ts)}</td><td>${esc(r.dept)}</td><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(r.quizWord)}</td><td>${r.correct?'O':'X'}</td><td>${esc(r.pledge)}</td><td>${r.s1||''}</td><td>${r.s2||''}</td><td class="cm">${esc(r.comment)}</td><td><button class="del" data-id="${esc(r.id)}">삭제</button></td></tr>`).join('') || '<tr><td colspan="12" style="text-align:center;color:var(--sub);padding:24px">아직 참여자가 없어요</td></tr>'}</tbody></table></div></div>`;
+  $('#rf').onclick = admin;
+  $('#csv').onclick = () => {
+    const head = ['No','시간','학과','학번','이름','퀴즈','정답','다짐','참여만족도','인권감수성도움','한마디'];
+    const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
+    const body = rows.map(r => [r.no, r.ts ? r.ts.toLocaleString('ko-KR') : '', r.dept, r.sid, r.name, r.quizWord, r.correct?'O':'X', r.pledge, r.s1, r.s2, r.comment].map(q).join(','));
+    const blob = new Blob(['﻿' + [head.map(q).join(','), ...body].join('\n')], { type:'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `인권1도씨_참여자_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+  };
+  app.querySelectorAll('.del').forEach(b => b.onclick = async () => {
+    const r = rows.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    b.textContent = '정말?'; if (!b.dataset.arm) { b.dataset.arm = '1'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '삭제'; }, 2500); return; }
+    b.disabled = true; await store.remove(r.id); admin();
+  });
+}
+
+/* ---------------- 시작 ---------------- */
+const isAdmin = new URLSearchParams(location.search).has('admin');
+if (isAdmin) { let ok = false; try { ok = sessionStorage.getItem('hr1c_admin') === '1'; } catch(e){} ok ? admin() : adminLogin(); }
+else { const d = lsGet('hr1c_done'); d ? done(d) : intro(); }
+</script>
+</body>
+</html>
