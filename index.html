@@ -73,6 +73,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--warm)}
 .pledge-chip{display:inline-block;background:var(--soft);color:var(--hot);font-weight:700;border-radius:99px;padding:8px 14px;font-size:14px;margin-top:8px}
 .show-staff{margin-top:16px;font-size:14px;font-weight:700;color:var(--ink);background:#FFF2EB;border:2px dashed var(--warm);border-radius:14px;padding:13px}
 .over{margin-top:10px;font-size:14px;color:var(--hot);background:var(--soft);border-radius:12px;padding:10px;font-weight:600}
+.link{display:block;width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--sub);margin-top:14px;padding:6px;cursor:pointer}
 .foot{text-align:center;font-size:12px;color:var(--sub);line-height:1.7;margin-top:18px}
 /* admin */
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
@@ -179,6 +180,10 @@ if (!DEMO) {
         return { no:n };
       });
     },
+    async get(sid){
+      const d = await F.getDoc(F.doc(db,'participants',sid));
+      return d.exists() ? d.data() : null;
+    },
     async list(){
       const ss = await F.getDocs(F.query(F.collection(db,'participants'), F.orderBy('createdAt','desc')));
       return ss.docs.map(d => { const x = d.data(); return { id:d.id, ...x, ts: x.createdAt?.toDate ? x.createdAt.toDate() : null }; });
@@ -199,6 +204,7 @@ if (!DEMO) {
       const a = load(); if (a.some(x => x.sid === r.sid)) return { dup:true };
       const n = a.length + 1; a.unshift({ ...r, id:r.sid, no:n, ts:new Date().toISOString() }); save(a); emit(); return { no:n };
     },
+    async get(sid){ return load().find(x => x.sid === sid) || null; },
     async list(){ return load().map(x => ({ ...x, ts: x.ts ? new Date(x.ts) : null })); },
     async remove(id){ save(load().filter(x => x.id !== id)); emit(); }
   };
@@ -251,11 +257,44 @@ function intro(){
       <li><span>3</span>참여 확인 & 만족도</li>
     </ol>
     <button class="btn" id="go">참여하기</button>
+    <button class="link" id="chk">이미 참여했나요? <u>참여 확인하기</u></button>
   </div>
   <div class="foot">삼육보건대학교 학생상담센터</div>`;
   const f = document.getElementById('tfill');
   requestAnimationFrame(() => { f.style.height = Math.max(3, Math.min(100, total / CONFIG.GOAL * 100)) + '%'; });
   $('#go').onclick = quiz;
+  $('#chk').onclick = check;
+}
+
+function check(){
+  app.innerHTML = `${demoBar()}
+  <div class="card">
+    <div class="step-lb">참여 확인</div>
+    <h2>참여할 때 입력한<br>학번과 이름을 넣어 주세요</h2>
+    <p class="sub">완료 화면을 다시 불러와요.</p>
+    <label class="lb">학번</label>
+    <input id="sid" inputmode="numeric" placeholder="예: 2026123456" maxlength="12">
+    <label class="lb">이름</label>
+    <input id="name" placeholder="이름" maxlength="20">
+    <div class="err" id="err"></div>
+    <button class="btn" id="ok">확인하기</button>
+    <button class="btn ghost" id="back" style="margin-top:10px">처음으로</button>
+  </div>`;
+  $('#back').onclick = intro;
+  $('#ok').onclick = async () => {
+    const sid = $('#sid').value.trim(), name = $('#name').value.trim(), err = $('#err');
+    if (!/^\d{6,12}$/.test(sid) || !name) return err.textContent = '학번과 이름을 정확히 입력해 주세요.';
+    const btn = $('#ok'); btn.disabled = true; btn.textContent = '확인 중…';
+    try {
+      const r = await store.get(sid);
+      if (!r || r.name !== name) { btn.disabled = false; btn.textContent = '확인하기'; return err.textContent = '참여 기록을 찾지 못했어요. 학번과 이름을 다시 확인해 주세요.'; }
+      const d = { no:r.no, name:r.name, pledge:r.pledge, cheer:Math.floor(Math.random()*CHEERS.length) };
+      lsSet('hr1c_done', d); done(d);
+    } catch(e) {
+      console.error(e); btn.disabled = false; btn.textContent = '확인하기';
+      err.textContent = '확인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.';
+    }
+  };
 }
 
 function quiz(){
@@ -367,9 +406,16 @@ function done(d){
     <div class="show-staff">🥣 이 화면을 부스 담당자에게 보여주고<br>컵스프를 받아 가세요!</div>
   </div>
   <div class="cheer"><small>기말고사를 치르는 당신에게</small>${CHEERS[d.cheer] || CHEERS[0]}</div>
+  <button class="btn ghost" id="again">📱 이 폰으로 친구도 참여하기</button>
   <div class="foot">마음이 지칠 땐 언제든 찾아오세요<br><b>학생상담센터</b> S관 1층 120호 · 02-3407-8536</div>`;
   const tick = () => { const c = document.getElementById('clk'); if (!c) return clearInterval(clockT); const n = new Date(); c.textContent = String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0') + ':' + String(n.getSeconds()).padStart(2,'0'); };
   clearInterval(clockT); tick(); clockT = setInterval(tick, 1000);
+  const ag = $('#again');
+  ag.onclick = () => {
+    if (!ag.dataset.arm) { ag.dataset.arm = '1'; ag.textContent = '컵스프를 받았다면 한 번 더 눌러 주세요'; setTimeout(() => { ag.dataset.arm = ''; ag.textContent = '📱 이 폰으로 친구도 참여하기'; }, 3000); return; }
+    try { localStorage.removeItem('hr1c_done'); } catch(e){}
+    clearInterval(clockT); intro(); window.scrollTo(0,0);
+  };
 }
 
 /* ---------------- 관리자 ---------------- */
