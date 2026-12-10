@@ -78,6 +78,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--warm)}
 .mascot{display:block;height:130px;margin:2px auto 12px;animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .res{border:0;background:#E3F2FC;color:#3F7FB5;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.qr{margin-top:12px;display:inline-flex;flex-direction:column;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 6px 4px}
+.qr img{width:84px;height:84px;display:block;image-rendering:pixelated}
+.qr span{font-size:10.5px;color:var(--sub);margin-top:3px;font-weight:600}
 .foot{text-align:center;font-size:12px;color:var(--sub);line-height:1.7;margin-top:18px}
 /* admin */
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
@@ -292,7 +295,8 @@ function intro(){
     <p class="sub" style="margin-top:10px">1분 참여로 우리 캠퍼스의<br>인권 온도를 함께 올려 주세요.<br>참여하면 따뜻한 <b>컵스프</b>를 드려요 🥣</p>
     <div class="thermo">
       <div class="tcol"><div class="tube"><div class="fill" id="tfill"></div></div><div class="bulb"></div></div>
-      <div class="tnum"><div class="goal">지금 우리 캠퍼스는</div><div class="now"><span id="tnow">${total}</span><small>℃</small></div><div class="goal" id="tgoal">${goalText()}</div></div>
+      <div class="tnum"><div class="goal">지금 우리 캠퍼스는</div><div class="now"><span id="tnow">${total}</span><small>℃</small></div><div class="goal" id="tgoal">${goalText()}</div>
+        <div class="qr"><img alt="참여 QR" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwAQAAAAAWLtQ/AAACEklEQVR42t2ZQY6cMBBFX2EiWsrC3IC+ifsmOQrmZvQRcgP6BmZHS9h/FvRMkkVmlgmujYW/kCj98q/iGyoNs/IJOjWfv/1v4aeZmVlUk+3CamYRHXtX/usv/wr2khRxueVpw0KwiElS4tyJfQWvZjeQkzb/CJoikM36UyfW/vHUJe7GaJUwdkRRmy+s1yBTVYn9FfbSDFZyCwzTbTRwUjp7pa4GMDbZPb+vw88fUzRkAEO9hB7iKkkfJALve/HMeT97gClaAbwWgqI1L1E9M2ObTxAUMWnzWoIk0w4+DbFm6Vl7wmQqamG16/0GRd0Ofjn3EUxAkFRw2yGvlKNhVkzoUchhBkk7PkGIWHF7BYXsFxhjo9Yp+SXM7xPQ2StVaZAi5dU2ZsYoaQfqlh7gbpJla2G9wqSG3G1ey/k1dZ4itucLfiHIilq6dHLGnj2PG6M14FbrCTMjuOeF9Vr3fM4wBxNq6fSw291MDW47e5PcfCJIEdvd9rIJCjglr7qlxy/32xQL0D3MzBQbyCe3Bhq6xKB5lMvd8wKvSWB3m39cz12pxzpK2julYQ6RYjt4qe5xTpLiqOL27uNPcnfb+ce5lzvX5G7tGeagaNZm/xiWenvJb+adFUjDwgyWv+2s1XhcucU/rjCpwGEZ1ODOoW5n7bmbotyefarZlfxl3jllw6f+Fsyw3DKc+t7gvHdU1cYbCvEzIvx3/cIAAAAASUVORK5CYII="><span>친구에게 QR 공유</span></div></div>
     </div>
     <ol class="steps">
       <li><span>1</span>차별 표현 바꾸기 1문제</li>
@@ -515,7 +519,7 @@ async function admin(){
     const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
     const body = rows.map(r => [r.no, r.ts ? r.ts.toLocaleString('ko-KR') : '', r.dept, r.sid, r.name, r.quizWord, r.correct?'O':'X', r.pledge, r.s1, r.s2, r.comment].map(q).join(','));
     const blob = new Blob(['﻿' + [head.map(q).join(','), ...body].join('\n')], { type:'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `인권온도 1도씨_참여자_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `인권온도1도씨_참여자_${new Date().toISOString().slice(0,10)}.csv`; a.click();
   };
   app.querySelectorAll('.del').forEach(b => b.onclick = async () => {
     const r = rows.find(x => x.id === b.dataset.id);
