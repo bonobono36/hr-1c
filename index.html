@@ -77,6 +77,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--warm)}
 .org{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px;letter-spacing:.2px}
 .mascot{display:block;height:130px;margin:2px auto 12px;animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.res{border:0;background:#E3F2FC;color:#3F7FB5;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .foot{text-align:center;font-size:12px;color:var(--sub);line-height:1.7;margin-top:18px}
 /* admin */
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
@@ -123,6 +124,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /stats/{doc}        { allow read, write: if true; }
     match /participants/{id}  { allow get, list, create, delete: if true; }
+    match /trash/{id}         { allow read, write: if true; }
   }
 }
 */
@@ -192,14 +194,39 @@ if (!DEMO) {
       return ss.docs.map(d => { const x = d.data(); return { id:d.id, ...x, ts: x.createdAt?.toDate ? x.createdAt.toDate() : null }; });
     },
     async remove(id){
-      await F.deleteDoc(F.doc(db,'participants',id));
-      await F.setDoc(sRef, { count:F.increment(-1) }, { merge:true });
-    }
+      await F.runTransaction(db, async t => {
+        const pRef = F.doc(db,'participants',id); const p = await t.get(pRef);
+        if (!p.exists()) return;
+        t.set(F.doc(db,'trash',id), { ...p.data(), deletedAt:F.serverTimestamp() });
+        t.delete(pRef); t.set(sRef, { count:F.increment(-1) }, { merge:true });
+      });
+    },
+    async listTrash(){
+      const ss = await F.getDocs(F.collection(db,'trash'));
+      return ss.docs.map(d => { const x = d.data(); return { id:d.id, ...x,
+        ts: x.createdAt?.toDate ? x.createdAt.toDate() : null,
+        dts: x.deletedAt?.toDate ? x.deletedAt.toDate() : null }; }).sort((a,b) => (b.dts||0) - (a.dts||0));
+    },
+    async restore(id){
+      return F.runTransaction(db, async t => {
+        const tRef = F.doc(db,'trash',id), pRef = F.doc(db,'participants',id);
+        const tr = await t.get(tRef); const p = await t.get(pRef);
+        if (!tr.exists()) return { gone:true };
+        if (p.exists()) return { conflict:true };
+        const { deletedAt, ...x } = tr.data();
+        t.set(pRef, x); t.delete(tRef); t.set(sRef, { count:F.increment(1) }, { merge:true });
+        return { ok:true };
+      });
+    },
+    async purge(id){ await F.deleteDoc(F.doc(db,'trash',id)); }
   };
 } else {
   const K = 'hr1c_demo';
   const load = () => { try { return JSON.parse(localStorage.getItem(K)) || []; } catch(e){ return []; } };
   const save = a => { try { localStorage.setItem(K, JSON.stringify(a)); } catch(e){} };
+  const KT = 'hr1c_demo_trash';
+  const loadT = () => { try { return JSON.parse(localStorage.getItem(KT)) || []; } catch(e){ return []; } };
+  const saveT = a => { try { localStorage.setItem(KT, JSON.stringify(a)); } catch(e){} };
   const subs = []; const emit = () => subs.forEach(f => f(load().length));
   store = {
     watch(cb){ subs.push(cb); cb(load().length); },
@@ -209,7 +236,18 @@ if (!DEMO) {
     },
     async get(sid){ return load().find(x => x.sid === sid) || null; },
     async list(){ return load().map(x => ({ ...x, ts: x.ts ? new Date(x.ts) : null })); },
-    async remove(id){ save(load().filter(x => x.id !== id)); emit(); }
+    async remove(id){
+      const a = load(), x = a.find(r => r.id === id); if (!x) return;
+      save(a.filter(r => r.id !== id)); const t = loadT(); t.unshift({ ...x, dts:new Date().toISOString() }); saveT(t); emit();
+    },
+    async listTrash(){ return loadT().map(x => ({ ...x, ts: x.ts ? new Date(x.ts) : null, dts: x.dts ? new Date(x.dts) : null })); },
+    async restore(id){
+      const t = loadT(), x = t.find(r => r.id === id); if (!x) return { gone:true };
+      const a = load(); if (a.some(r => r.id === id)) return { conflict:true };
+      const { dts, ...y } = x; a.push(y); a.sort((p,q) => new Date(q.ts) - new Date(p.ts));
+      save(a); saveT(t.filter(r => r.id !== id)); emit(); return { ok:true };
+    },
+    async purge(id){ saveT(loadT().filter(r => r.id !== id)); }
   };
 }
 
@@ -439,11 +477,12 @@ function bars(map, n){
   return `<div class="bars">${Object.entries(map).map(([k,v]) => `<div class="row"><span>${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}</div>`;
 }
 
-let rows = [];
+let rows = [], trash = [], view = 'list';
 async function admin(){
   document.querySelector('.wrap').classList.add('wide');
   app.innerHTML = `${demoBar()}<div class="card"><p class="sub">불러오는 중…</p></div>`;
-  try { rows = await store.list(); } catch(e) { console.error(e); app.innerHTML = `<div class="card"><h2>불러오기 실패</h2><p class="sub">Firestore 규칙과 설정값을 확인해 주세요.</p></div>`; return; }
+  try { [rows, trash] = await Promise.all([store.list(), store.listTrash()]); } catch(e) { console.error(e); app.innerHTML = `<div class="card"><h2>불러오기 실패</h2><p class="sub">Firestore 규칙과 설정값을 확인해 주세요.</p></div>`; return; }
+  if (view === 'trash') return trashView();
   const n = rows.length;
   const avg = k => n ? (rows.reduce((s,r) => s + (+r[k]||0), 0) / n).toFixed(2) : '-';
   const corr = n ? Math.round(rows.filter(r => r.correct).length / n * 100) + '%' : '-';
@@ -453,7 +492,7 @@ async function admin(){
   const fmt = t => t ? `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}` : '';
   app.innerHTML = `${demoBar()}
   <div class="toolbar"><h2 style="margin:0">인권 1℃ 올리기 · 운영 현황</h2>
-    <div style="display:flex;gap:8px"><button class="btn ghost" id="rf">새로고침</button><button class="btn" id="csv">CSV 다운로드</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="rf">새로고침</button><button class="btn ghost" id="tv">🗑 휴지통 (${trash.length})</button><button class="btn" id="csv">CSV 다운로드</button></div></div>
   <div class="grid4">
     <div class="stat"><div>총 참여 (= 인권 온도)</div><b>${n}명 · ${n}℃</b></div>
     <div class="stat"><div>퀴즈 정답률</div><b>${corr}</b></div>
@@ -470,6 +509,7 @@ async function admin(){
     <div class="twrap"><table><thead><tr><th>No.</th><th>시간</th><th>학과</th><th>학번</th><th>이름</th><th>퀴즈</th><th>정답</th><th>다짐</th><th>만족</th><th>도움</th><th>한마디</th><th></th></tr></thead>
     <tbody>${rows.map(r => `<tr><td>${r.no||''}</td><td>${fmt(r.ts)}</td><td>${esc(r.dept)}</td><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(r.quizWord)}</td><td>${r.correct?'O':'X'}</td><td>${esc(r.pledge)}</td><td>${r.s1||''}</td><td>${r.s2||''}</td><td class="cm">${esc(r.comment)}</td><td><button class="del" data-id="${esc(r.id)}">삭제</button></td></tr>`).join('') || '<tr><td colspan="12" style="text-align:center;color:var(--sub);padding:24px">아직 참여자가 없어요</td></tr>'}</tbody></table></div></div>`;
   $('#rf').onclick = admin;
+  $('#tv').onclick = () => { view = 'trash'; admin(); };
   $('#csv').onclick = () => {
     const head = ['No','시간','학과','학번','이름','퀴즈','정답','다짐','참여만족도','인권감수성도움','한마디'];
     const q = v => '"' + String(v ?? '').replace(/"/g,'""') + '"';
@@ -480,8 +520,30 @@ async function admin(){
   app.querySelectorAll('.del').forEach(b => b.onclick = async () => {
     const r = rows.find(x => x.id === b.dataset.id);
     if (!r) return;
-    b.textContent = '정말?'; if (!b.dataset.arm) { b.dataset.arm = '1'; setTimeout(() => { b.dataset.arm = ''; b.textContent = '삭제'; }, 2500); return; }
     b.disabled = true; await store.remove(r.id); admin();
+  });
+}
+
+function trashView(){
+  const fmt = t => t ? `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}` : '';
+  app.innerHTML = `${demoBar()}
+  <div class="toolbar"><h2 style="margin:0">🗑 휴지통 (${trash.length})</h2>
+    <button class="btn ghost" id="bk">← 참여자 명단으로</button></div>
+  <div class="card"><p class="sub" style="margin-bottom:12px">삭제한 참여 기록이에요. <b>복원</b>하면 명단과 인권 온도에 다시 반영되고, <b>영구삭제</b>하면 되돌릴 수 없어요.</p>
+    <div class="err" id="terr"></div>
+    <div class="twrap"><table><thead><tr><th>삭제 시각</th><th>No.</th><th>참여 시간</th><th>학과</th><th>학번</th><th>이름</th><th>다짐</th><th></th><th></th></tr></thead>
+    <tbody>${trash.map(r => `<tr><td>${fmt(r.dts)}</td><td>${r.no||''}</td><td>${fmt(r.ts)}</td><td>${esc(r.dept)}</td><td>${esc(r.sid)}</td><td>${esc(r.name)}</td><td>${esc(r.pledge)}</td>
+      <td><button class="res" data-id="${esc(r.id)}">복원</button></td><td><button class="del" data-pid="${esc(r.id)}">영구삭제</button></td></tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--sub);padding:24px">휴지통이 비어 있어요</td></tr>'}</tbody></table></div></div>`;
+  $('#bk').onclick = () => { view = 'list'; admin(); };
+  app.querySelectorAll('.res').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const r = await store.restore(b.dataset.id);
+    if (r.conflict) { b.disabled = false; return $('#terr').textContent = '같은 학번이 이미 다시 참여해서 복원할 수 없어요. 명단에서 확인해 주세요.'; }
+    admin();
+  });
+  app.querySelectorAll('[data-pid]').forEach(b => b.onclick = async () => {
+    if (!confirm('영구삭제하면 되돌릴 수 없어요. 삭제할까요?')) return;
+    b.disabled = true; await store.purge(b.dataset.pid); admin();
   });
 }
 
