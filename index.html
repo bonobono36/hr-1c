@@ -412,7 +412,6 @@ function done(d){
   clearInterval(clockT); tick(); clockT = setInterval(tick, 1000);
   const ag = $('#again');
   ag.onclick = () => {
-    if (!ag.dataset.arm) { ag.dataset.arm = '1'; ag.textContent = '컵스프를 받았다면 한 번 더 눌러 주세요'; setTimeout(() => { ag.dataset.arm = ''; ag.textContent = '📱 이 폰으로 친구도 참여하기'; }, 3000); return; }
     try { localStorage.removeItem('hr1c_done'); } catch(e){}
     clearInterval(clockT); intro(); window.scrollTo(0,0);
   };
@@ -481,7 +480,7 @@ async function admin(){
 /* ---------------- 시작 ---------------- */
 const isAdmin = new URLSearchParams(location.search).has('admin');
 if (isAdmin) { let ok = false; try { ok = sessionStorage.getItem('hr1c_admin') === '1'; } catch(e){} ok ? admin() : adminLogin(); }
-else { const d = lsGet('hr1c_done'); d ? done(d) : intro(); }
+else { intro(); }
 </script>
 </body>
 </html>
