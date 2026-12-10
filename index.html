@@ -72,6 +72,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--warm)}
 .cheer small{display:block;font-size:12.5px;opacity:.85;margin-bottom:8px;font-weight:600}
 .pledge-chip{display:inline-block;background:var(--soft);color:var(--hot);font-weight:700;border-radius:99px;padding:8px 14px;font-size:14px;margin-top:8px}
 .show-staff{margin-top:16px;font-size:14px;font-weight:700;color:var(--ink);background:#FFF2EB;border:2px dashed var(--warm);border-radius:14px;padding:13px}
+.over{margin-top:10px;font-size:14px;color:var(--hot);background:var(--soft);border-radius:12px;padding:10px;font-weight:600}
 .foot{text-align:center;font-size:12px;color:var(--sub);line-height:1.7;margin-top:18px}
 /* admin */
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
@@ -221,7 +222,17 @@ store.watch(n => {
   const t = document.getElementById('tnow'); if (t) t.textContent = total;
   const f = document.getElementById('tfill'); if (f) f.style.height = Math.max(3, Math.min(100, total / CONFIG.GOAL * 100)) + '%';
   const d = document.getElementById('dtotal'); if (d) d.textContent = total;
+  const g = document.getElementById('tgoal'); if (g) g.innerHTML = goalText();
+  const m = document.getElementById('dmsg'); if (m) m.innerHTML = overText();
 });
+function goalText(){
+  if (total > CONFIG.GOAL) return `<span class="hot" style="font-weight:800">🎉 목표 ${CONFIG.GOAL}℃ 달성!<br>초과 달성 +${total - CONFIG.GOAL}℃</span>`;
+  if (total === CONFIG.GOAL) return `<span class="hot" style="font-weight:800">🎉 목표 ${CONFIG.GOAL}℃ 달성!</span>`;
+  return `목표 ${CONFIG.GOAL}℃ · 1명 = 1℃`;
+}
+function overText(){
+  return total >= CONFIG.GOAL ? `<div class="over">🔥 목표 ${CONFIG.GOAL}℃ 달성! 지금은 <b>초과 달성</b> 중이에요</div>` : '';
+}
 
 /* ---------------- 화면 ---------------- */
 function intro(){
@@ -232,7 +243,7 @@ function intro(){
     <p class="sub" style="margin-top:10px">1분 참여로 우리 캠퍼스의<br>인권 온도를 함께 올려 주세요.<br>참여하면 따뜻한 <b>컵스프</b>를 드려요 🥣</p>
     <div class="thermo">
       <div class="tcol"><div class="tube"><div class="fill" id="tfill"></div></div><div class="bulb"></div></div>
-      <div class="tnum"><div class="goal">지금 우리 캠퍼스는</div><div class="now"><span id="tnow">${total}</span><small>℃</small></div><div class="goal">목표 ${CONFIG.GOAL}℃ · 1명 = 1℃</div></div>
+      <div class="tnum"><div class="goal">지금 우리 캠퍼스는</div><div class="now"><span id="tnow">${total}</span><small>℃</small></div><div class="goal" id="tgoal">${goalText()}</div></div>
     </div>
     <ol class="steps">
       <li><span>1</span>차별 표현 바꾸기 1문제</li>
@@ -352,6 +363,7 @@ function done(d){
       <div>현재 인권 온도<b><span id="dtotal">${total}</span>℃</b></div>
       <div>확인 시각<b id="clk">--:--</b></div>
     </div>
+    <div id="dmsg">${overText()}</div>
     <div class="show-staff">🥣 이 화면을 부스 담당자에게 보여주고<br>컵스프를 받아 가세요!</div>
   </div>
   <div class="cheer"><small>기말고사를 치르는 당신에게</small>${CHEERS[d.cheer] || CHEERS[0]}</div>
